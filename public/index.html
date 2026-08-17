@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trending - YouTube</title>
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    // Prevent flash of wrong theme
+    (function(){
+      var t = localStorage.getItem('yt_theme');
+      if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer">
+        <svg class="yt-logo" viewBox="0 0 90 20" xmlns="http://www.w3.org/2000/svg">
+          <path d="M27.9727 3.12324C27.6435 1.89323 26.6768 0.926623 25.4468 0.597366C23.2197 2.24288e-07 14.285 0 14.285 0C14.285 0 5.35042 2.24288e-07 3.12323 0.597366C1.89323 0.926623 0.926623 1.89323 0.597366 3.12324C2.24288e-07 5.35042 0 10 0 10C0 10 2.24288e-07 14.6496 0.597366 16.8768C0.926623 18.1068 1.89323 19.0734 3.12323 19.4026C5.35042 20 14.285 20 14.285 20C14.285 20 23.2197 20 25.4468 19.4026C26.6768 19.0734 27.6435 18.1068 27.9727 16.8768C28.5701 14.6496 28.5701 10 28.5701 10C28.5701 10 28.5677 5.35042 27.9727 3.12324Z" fill="#FF0000"/>
+          <path d="M11.4253 14.2854L18.8477 10.0004L11.4253 5.71533V14.2854Z" fill="white"/>
+        </svg>
+        <span class="logo-text">Trending</span>
+      </a>
+      <div class="header-search" id="header-search">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input id="video-search-input" type="search" placeholder="Search videos..." autocomplete="off" aria-label="Search videos" />
+          <button id="search-clear-btn" class="search-clear-btn" hidden aria-label="Clear search">&times;</button>
+        </div>
+      </div>
+      <div class="controls">
+        <span class="kb-hint" id="kb-hint" title="Keyboard shortcuts"><kbd>?</kbd> Shortcuts</span>
+        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode"></button>
+        <select id="region-select" aria-label="Select region">
+          <option value="US">United States</option>
+          <option value="GB">United Kingdom</option>
+          <option value="CA">Canada</option>
+          <option value="AU">Australia</option>
+          <option value="IN">India</option>
+          <option value="JP">Japan</option>
+          <option value="KR">South Korea</option>
+          <option value="DE">Germany</option>
+          <option value="FR">France</option>
+          <option value="BR">Brazil</option>
+          <option value="MX">Mexico</option>
+          <option value="ES">Spain</option>
+          <option value="IT">Italy</option>
+          <option value="RU">Russia</option>
+          <option value="NL">Netherlands</option>
+          <option value="SE">Sweden</option>
+        </select>
+        <div class="auth-controls" id="auth-controls">
+          <button id="google-signin-btn" class="google-signin-btn" hidden>
+            <svg class="google-icon" viewBox="0 0 24 24" width="18" height="18">
+              <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
+              <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+              <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+              <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+            </svg>
+            Sign in with Google
+          </button>
+          <div id="user-info" class="user-info" hidden>
+            <span id="user-email" class="user-email"></span>
+            <button id="sync-subs-btn" class="sync-subs-btn">Sync Subscriptions</button>
+            <button id="signout-btn" class="signout-btn">Sign out</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="category-nav" id="category-nav">
+      <!-- rendered by app.js -->
+    </nav>
+
+    <main class="content">
+      <div class="section-header">
+        <span class="flame">&#128293;</span>
+        <h1 class="section-title">Trending</h1>
+      </div>
+      <div id="video-list" class="video-list"></div>
+    </main>
+  </div>
+
+  <!-- Category management slide panel -->
+  <div id="cat-backdrop" class="cat-backdrop" hidden></div>
+  <div id="cat-panel" class="cat-panel">
+    <div class="cat-panel-header">
+      <h3>Edit Categories</h3>
+      <button id="cat-panel-close" class="cat-panel-close">&times;</button>
+    </div>
+    <div class="cat-panel-body">
+      <div class="cat-panel-section-label">Your Categories</div>
+      <div id="active-cat-list" class="cat-row-list"></div>
+      <div class="cat-panel-section-label" style="margin-top:16px">Add Category</div>
+      <div id="inactive-cat-list" class="cat-row-list"></div>
+    </div>
+  </div>
+
+  <!-- Onboarding wizard modal -->
+  <div id="interests-modal" class="modal-overlay interests-overlay" hidden>
+    <div class="modal interests-modal wizard-modal">
+      <!-- Step indicator -->
+      <div class="wizard-progress">
+        <div class="wizard-dots">
+          <button class="wizard-dot active" data-step="1"></button>
+          <button class="wizard-dot" data-step="2"></button>
+          <button class="wizard-dot" data-step="3"></button>
+        </div>
+      </div>
+
+      <!-- Step 1: Categories -->
+      <div class="wizard-step" id="wizard-step-1" data-step="1">
+        <div class="interests-header">
+          <span class="interests-flame">&#128293;</span>
+          <h2>What do you like to watch?</h2>
+          <p>Pick your interests to personalise your feed</p>
+        </div>
+        <div id="category-grid" class="category-grid">
+          <!-- rendered by app.js -->
+        </div>
+      </div>
+
+      <!-- Step 2: Channels -->
+      <div class="wizard-step" id="wizard-step-2" data-step="2" hidden>
+        <div class="interests-header">
+          <span class="interests-flame">📺</span>
+          <h2>Follow some channels</h2>
+          <p>Add channels to personalise your recommendations</p>
+        </div>
+        <div class="modal-search">
+          <input id="wizard-channel-search" type="search" placeholder="Search for a channel..." autocomplete="off" />
+        </div>
+        <div id="wizard-channel-results" class="channel-results">
+          <p class="search-hint">Type a channel name to search</p>
+        </div>
+      </div>
+
+      <!-- Step 3: Region -->
+      <div class="wizard-step" id="wizard-step-3" data-step="3" hidden>
+        <div class="interests-header">
+          <span class="interests-flame">🌍</span>
+          <h2>Choose your region</h2>
+          <p>See trending videos from your region</p>
+        </div>
+        <div class="region-grid">
+          <button class="region-card" data-region="US">🇺🇸 United States</button>
+          <button class="region-card" data-region="GB">🇬🇧 United Kingdom</button>
+          <button class="region-card" data-region="CA">🇨🇦 Canada</button>
+          <button class="region-card" data-region="AU">🇦🇺 Australia</button>
+          <button class="region-card" data-region="IN">🇮🇳 India</button>
+          <button class="region-card" data-region="JP">🇯🇵 Japan</button>
+          <button class="region-card" data-region="KR">🇰🇷 South Korea</button>
+          <button class="region-card" data-region="DE">🇩🇪 Germany</button>
+          <button class="region-card" data-region="FR">🇫🇷 France</button>
+          <button class="region-card" data-region="BR">🇧🇷 Brazil</button>
+          <button class="region-card" data-region="MX">🇲🇽 Mexico</button>
+          <button class="region-card" data-region="ES">🇪🇸 Spain</button>
+          <button class="region-card" data-region="IT">🇮🇹 Italy</button>
+          <button class="region-card" data-region="NL">🇳🇱 Netherlands</button>
+          <button class="region-card" data-region="SE">🇸🇪 Sweden</button>
+        </div>
+      </div>
+
+      <!-- Navigation footer -->
+      <div class="interests-footer wizard-footer">
+        <button id="wizard-skip" class="interests-skip">Skip</button>
+        <div class="wizard-nav-buttons">
+          <button id="wizard-back" class="wizard-nav-btn" style="visibility: hidden;">Back</button>
+          <button id="wizard-next" class="wizard-nav-btn wizard-nav-next">Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Channel search modal -->
+  <div id="channel-modal" class="modal-overlay" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Add Channels</h2>
+        <button id="modal-close" class="modal-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-search">
+        <input id="channel-search-input" type="search" placeholder="Search for a channel..." autocomplete="off" />
+      </div>
+      <div id="channel-search-results" class="channel-results">
+        <p class="search-hint">Type a channel name to search</p>
+      </div>
+    </div>
+  </div>
+
+  <button class="scroll-top-btn" id="scroll-top-btn" aria-label="Scroll to top">&#8593;</button>
+
+  <script src="app.js"></script>
+  <script src="app-init.js"></script>
+</body>
+</html>
